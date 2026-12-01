@@ -1,4 +1,6 @@
 import java.util.Objects;
+import java.util.ArrayList;
+import java.util.List;
 
 class Hero {
     public static final int START_HEALTH = 100;
@@ -9,6 +11,7 @@ class Hero {
     private int level;
     private int money;
     private Armor armor;          // null, если брони нет
+    private final List<Buff> buffs = new ArrayList<>();
 
     public Hero(String name) {
         if (name == null || name.isBlank()){
@@ -100,5 +103,19 @@ class Hero {
     private void die() {
         health = maxHealth;
         armor = null;                      // броня теряется, деньги и уровень остаются
+    }
+    
+    public void addBuff(Buff buff) {
+        if (buff == null) return;
+        for (int i = 0; i < buffs.size(); i++) {
+            if (buffs.get(i).getName().equals(buff.getName())) {
+                buffs.set(i, buff);               //обновление старого баффа
+                return;
+            }
+        }
+        buffs.add(buff);   //добавление нового баффа
+    }
+    public List<Buff> getBuffs() {
+        return buffs;   //геттер для списка баффов
     }
 }
