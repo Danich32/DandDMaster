@@ -27,7 +27,28 @@ public class Buff {
     public boolean isExpired() {
         return remainingTicks <= 0;
     }
-    
+
+    //ДОБАВЛЕНО: Бафф из TavernItem общий для всех покупок,
+    //герою надо давать не сам бафф, а копию
+    public Buff copy() {
+        return new Buff(name, damageBonus, armorBonus, remainingTicks);
+    }
+
+    // ДОБАВЛЕНО: описание эффекта для меню и профиля
+    public String describe() {
+        StringBuilder sb = new StringBuilder();
+        if (damageBonus > 0) {
+            sb.append("+").append(damageBonus).append(" к урону");
+        }
+        if (armorBonus > 0) {
+            if (sb.length() > 0) {
+                sb.append(", ");
+            }
+            sb.append("защита ").append(armorBonus);
+        }
+        return sb.toString();
+    }
+
     @Override
     public String toString() {
         return name + " (осталось тиков: " + remainingTicks + ")";
