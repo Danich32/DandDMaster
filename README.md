@@ -124,5 +124,5 @@
 
 ## Авторы
 
-- [Danich32](https://github.com/Danich32) он же [https://github.com/n0maadicti0n-ops] Данилов Даниил
+- [Danich32](https://github.com/Danich32) он же [n0maadicti0n-ops](https://github.com/n0maadicti0n-ops) Данилов Даниил
 - [blackmambaw](https://github.com/blackmambaw) Кудрявцев Максим 
