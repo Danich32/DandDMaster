@@ -10,15 +10,18 @@ class BattleArena implements Location {
 
     @Override
     public String getDescription() {
-        return "Выбери противника. Победа даёт награду, поражение стоит тебе брони.";
+         return "На арене тебя ждут враги. Победа даёт награду, поражение стоит тебе брони.\n\n" +
+                 "🐀 Крыса — 15 золота, 15 опыта\n" +
+                 "👺 Гоблин — 50 золота, 30 опыта\n" +
+                 "👹 Орк — 120 золота, 70 опыта\n" +
+                 "🧟 Тролль — 300 золота, 150 опыта";
     }
 
     @Override
     public List<Action> getActions(Hero hero) {
         List<Action> actions = new ArrayList<>();
         for (EnemyType type : EnemyType.values()) {
-            String title = type.getTitle() + " (HP " + type.getMaxHealth() + ", урон " + type.getDamage() + ")"
-                    + " — награда: " + type.getMoneyReward() + " золота, " + type.getExpReward() + " опыта";
+            String title = type.getTitle() + " (HP " + type.getMaxHealth() + ", урон " + type.getDamage() + ")";
             actions.add(new SimpleAction(title, h -> fight(h, type)));
         }
         return actions;
