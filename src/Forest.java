@@ -27,14 +27,15 @@ class Forest implements Location {
 
     @Override
     public String getDescription() {
-        return "Густые деревья, под ногами шуршит листва";
+         return "Густые деревья, под ногами шуршит листва.\n\n" +
+               "🌲 Ты можешь отправиться на вылазку.\n" +
+               "💰 Награда: 5–12 золота и 5–10 опыта.\n" +
+               "🩸 Риск: ты потеряешь 15–25 здоровья (броня смягчит удар).";
     }
 
     @Override
     public List<Action> getActions(Hero hero) {
-        Action expedition = new SimpleAction(
-                "Отправиться на вылазку (потеря " + MIN_DAMAGE + "–" + MAX_DAMAGE + " здоровья, награда небольшая)",
-                this::expedition);
+        Action expedition = new SimpleAction("Отправиться на вылазку", this::expedition);
         return List.of(expedition);
     }
 
