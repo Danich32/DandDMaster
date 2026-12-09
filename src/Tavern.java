@@ -8,22 +8,31 @@ class Tavern implements Location {
 
     @Override
     public String getName() {
-        return "Харчевня Жирный Гоблин»";
+        return "Харчевня Жирный Гоблин";
     }
 
     @Override
     public String getDescription() {
-        return "Уютно, пахнет жареным мясом и потом.";
+        return "Уютно, пахнет жареным мясом и потом.\n\n" +
+               "🍞 Хлеб (+10 HP)\n" +
+               "🍲 Похлёбка (+30 HP)\n" +
+               "🍖 Жаркое (+70 HP)\n" +
+               "🍺 Эль (+5 HP, +5 урон на 3 тика)\n" +
+               "🍵 Настой (+10 HP, +3 броня на 3 тика)\n" +
+               "🧪 Зелье ярости (+10 урон на 3 тика)\n" +
+               "🛡️ Зелье стойкости (+6 броня на 3 тика)\n" +
+               "👑 Пир героя (+100 HP, +8 урон, +5 броня на 5 тиков)\n" +
+               "🛋️ Отдых на лавке (лечит до 30% HP)";
     }
 
     @Override
     public List<Action> getActions(Hero hero) {
         List<Action> actions = new ArrayList<>();
         for (TavernItem item : TavernItem.values()) {
-            String title = item.getTitle() + " — " + item.getPrice() + " золота (" + describe(item) + ")";
+            String title = item.getTitle() + " (" + item.getPrice() + " з.)";
             actions.add(new SimpleAction(title, h -> buy(h, item)));
         }
-        actions.add(new SimpleAction("Отдохнуть на лавке (бесплатно, лечит до " + REST_PERCENT + "% здоровья)", this::rest));
+        actions.add(new SimpleAction("Отдохнуть на лавке", this::rest));
         return actions;
     }
 
@@ -60,16 +69,4 @@ class Tavern implements Location {
         return ActionResult.ok("Ты отдохнул на лавке. Восстановлено " + healed + " HP");
     }
 
-    // Краткое описание товара для меню
-    private static String describe(TavernItem item) {
-        List<String> parts = new ArrayList<>();
-        if (item.getHealAmount() > 0) {
-            parts.add("+" + item.getHealAmount() + " HP");
-        }
-        if (item.hasBuff()) {
-            Buff buff = item.getBuff();
-            parts.add(buff.describe() + ", срок " + buff.getRemainingTicks() + " (вылазки/бои)");
-        }
-        return String.join("; ", parts);
-    }
 }
