@@ -10,7 +10,19 @@ class Forge implements Location {
 
     @Override
     public String getDescription() {
-        return "Жарко, звенит металл. Здесь продают оружие и броню.";
+        return "Жарко, звенит металл. Здесь продают броню и оружие.\n\n" +
+                "🛡️ Броня (дает прочность):\n" +
+                "🧥 Кожаная (+50)\n" +
+                "⛓️ Кольчуга (+100)\n" +
+                "🥉 Бронзовая (+150)\n" +
+                "🛡️ Железная (+220)\n" +
+                "⚔️ Стальная (+300)\n" +
+                "✨ Мифриловая (+450)\n\n" +
+                "🗡️ Оружие (добавляет урон):\n" +
+                "🔪 Ржавый кинжал (+3)\n" +
+                "⚔️ Железный меч (+7)\n" +
+                "🪓 Стальной топор (+12)\n" +
+                "👑 Меч героя (+20)";
     }
 
     @Override
@@ -18,7 +30,7 @@ class Forge implements Location {
         List<Action> actions = new ArrayList<>();
 
         for (ArmorType type : ArmorType.values()) {
-            String title = type.getTitle() + " — " + type.getPrice() + " золота (прочность " + type.getMaxDurability() + ")";
+            String title = type.getTitle() + " (" + type.getPrice() + " з.)";
             actions.add(new SimpleAction(title, h -> buyArmor(h, type)));
         }
 
@@ -26,7 +38,7 @@ class Forge implements Location {
             if (item.getSlot() != Equipment.Slot.WEAPON) {
                 continue;
             }
-            String title = item.getTitle() + " — " + item.getPrice() + " золота (+" + item.getBonus() + " к урону)";
+            String title = item.getTitle() + " (" + item.getPrice() + " з.)";
             actions.add(new SimpleAction(title, h -> buyWeapon(h, item)));
         }
         return actions;
