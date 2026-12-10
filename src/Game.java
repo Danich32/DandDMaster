@@ -1,13 +1,15 @@
 import java.util.List;
 import java.util.Scanner;
 
-//Консольный интерфейс.
-//заменится обработчиком сообщений бота.
+/**Консольный интерфейс.
+ * заменится обработчиком сообщений бота.
+ * список локаций берется из Locations, тексты из Texts
+ * консоль и тг показывают одно и тоже
+ */
 class Game {
     private final Hero hero;
     private final Scanner scanner;
-    private final List<Location> locations = List.of(
-            new Tavern(), new Forge(), new Forest(), new BattleArena());
+    private final List<Location> locations = Locations.all();
 
     public Game(Hero hero, Scanner scanner) {
         this.hero = hero;
@@ -20,7 +22,7 @@ class Game {
         int profileNumber = locations.size() + 1;
         while (true) {
             System.out.println();
-            System.out.println(statusLine());
+            System.out.println(Texts.status(hero));
             for (int i = 0; i < locations.size(); i++) {
                 System.out.println((i + 1) + ". " + locations.get(i).getName());
             }
@@ -33,7 +35,8 @@ class Game {
                 return;
             }
             if (choice == profileNumber) {
-                printProfile();
+                System.out.println();
+                System.out.println(Texts.profile(hero));
             } else {
                 enter(locations.get(choice - 1));
             }
@@ -43,9 +46,7 @@ class Game {
     private void enter(Location location) {
         while (true) {
             System.out.println();
-            System.out.println("=== " + location.getName() + " ===");
-            System.out.println(location.getDescription());
-            System.out.println(statusLine());
+            System.out.println(Texts.locationHeader(location, hero));
 
             List<Action> actions = location.getActions(hero);
             for (int i = 0; i < actions.size(); i++) {
@@ -60,44 +61,6 @@ class Game {
             ActionResult result = actions.get(choice - 1).execute(hero);
             System.out.println();
             System.out.println(result.message());
-        }
-    }
-
-    private String statusLine() {
-        return "[" + hero.getName() + " | ур. " + hero.getLevel()
-                + " | HP " + hero.getHealth() + "/" + hero.getMaxHealth()
-                + " | золото " + hero.getMoney() + "]";
-    }
-
-    private void printProfile() {
-        System.out.println();
-        System.out.println("=== Профиль: " + hero.getName() + " ===");
-        System.out.println("Уровень: " + hero.getLevel() + " (опыт " + hero.getExp() + "/" + hero.expToNextLevel() + ")");
-        System.out.println("Здоровье: " + hero.getHealth() + "/" + hero.getMaxHealth());
-        System.out.println("Золото: " + hero.getMoney());
-
-        int bonus = hero.getDamage() - hero.getBaseDamage();
-        System.out.println("Урон: " + hero.getDamage() + (bonus > 0 ? " (+" + bonus + ")" : ""));
-
-        Armor armor = hero.getArmor();
-        if (armor == null) {
-            System.out.println("Броня: нет");
-        } else {
-            System.out.println("Броня: " + armor.getType().getTitle()
-                    + ", прочность " + armor.getDurability() + "/" + armor.getType().getMaxDurability());
-        }
-
-        Equipment weapon = hero.getWeapon();
-        System.out.println("Оружие: " + (weapon == null ? "нет" : weapon.getTitle() + " (+" + weapon.getBonus() + " к урону)"));
-
-        if (hero.getBuffs().isEmpty()) {
-            System.out.println("Эффекты: нет");
-        } else {
-            System.out.println("Эффекты:");
-            for (Buff buff : hero.getBuffs()) {
-                System.out.println("  - " + buff.getName() + ": " + buff.describe()
-                        + " (осталось вылазок/боёв: " + buff.getRemainingTicks() + ")");
-            }
         }
     }
 
