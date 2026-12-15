@@ -1,6 +1,10 @@
+package dandd.location;
+
+import dandd.entity.Hero;
+
 import java.util.function.Function;
 
-class SimpleAction implements Action {
+public class SimpleAction implements Action {
     private final String title;
     private final Function<Hero, ActionResult> effect;
 

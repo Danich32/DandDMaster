@@ -1,3 +1,5 @@
+package dandd.buff;
+
 public class Buff {
     private final String name;
     private final int damageBonus;
@@ -28,7 +30,7 @@ public class Buff {
         return remainingTicks <= 0;
     }
 
-    //ДОБАВЛЕНО: Бафф из TavernItem общий для всех покупок,
+    //ДОБАВЛЕНО: Бафф из dandd.item.TavernItem общий для всех покупок,
     //герою надо давать не сам бафф, а копию
     public Buff copy() {
         return new Buff(name, damageBonus, armorBonus, remainingTicks);

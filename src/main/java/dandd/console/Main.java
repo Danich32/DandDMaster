@@ -1,3 +1,6 @@
+package dandd.console;
+
+import dandd.entity.Hero;
 
 import java.util.Scanner;
 

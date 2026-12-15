@@ -1,3 +1,5 @@
+package dandd.location;
+
 public record ActionResult(boolean success, String message) {
 
     public static ActionResult ok(String message) {

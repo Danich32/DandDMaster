@@ -1,4 +1,6 @@
-enum EnemyType {
+package dandd.entity;
+
+public enum EnemyType {
     RAT("Крыса", 30, 6, 15, 15),
     GOBLIN("Гоблин", 50, 10, 50, 30),
     ORC("Орк", 90, 16, 120, 70),

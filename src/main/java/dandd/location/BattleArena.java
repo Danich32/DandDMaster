@@ -1,7 +1,13 @@
+package dandd.location;
+
+import dandd.entity.DamageResult;
+import dandd.entity.EnemyType;
+import dandd.entity.Hero;
+
 import java.util.ArrayList;
 import java.util.List;
 
-class BattleArena implements Location {
+public class BattleArena implements Location {
 
     @Override
     public String getName() {

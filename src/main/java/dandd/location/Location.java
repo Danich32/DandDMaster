@@ -1,3 +1,7 @@
+package dandd.location;
+
+import dandd.entity.Hero;
+
 import java.util.List;
 
 public interface Location {

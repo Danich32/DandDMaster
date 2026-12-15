@@ -1,3 +1,5 @@
+package dandd.item;
+
 public enum Equipment {
     RUSTY_DAGGER("Ржавый кинжал", Slot.WEAPON, 3, 40),
     IRON_SWORD("Железный меч", Slot.WEAPON, 7, 120),

@@ -1,7 +1,12 @@
+package dandd.location;
+
+import dandd.entity.DamageResult;
+import dandd.entity.Hero;
+
 import java.util.List;
 import java.util.Random;
 
-class Forest implements Location {
+public class Forest implements Location {
 
     private static final int MIN_MONEY = 5;
     private static final int MAX_MONEY = 12;

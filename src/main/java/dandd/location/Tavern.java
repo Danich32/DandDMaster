@@ -1,7 +1,12 @@
+package dandd.location;
+
+import dandd.entity.Hero;
+import dandd.item.TavernItem;
+
 import java.util.ArrayList;
 import java.util.List;
 
-class Tavern implements Location {
+public class Tavern implements Location {
 
     // Бесплатный отдых лечит только до этой доли от максимума здоровья (в процентах)
     private static final int REST_PERCENT = 30;
@@ -46,7 +51,7 @@ class Tavern implements Location {
 
         int healed = hero.heal(item.getHealAmount());
         if (item.hasBuff()) {
-            //копия: бафф в TavernItem общий для всех, а tick() его изменяет
+            //копия: бафф в dandd.item.TavernItem общий для всех, а tick() его изменяет
             hero.addBuff(item.getBuff().copy());
         }
 
