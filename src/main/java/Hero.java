@@ -219,6 +219,6 @@ class Hero {
 
     private void die() {
         health = maxHealth;
-        armor = null;                      // броня теряется, деньги и уровень остаются
+        armor = null;
     }
 }
