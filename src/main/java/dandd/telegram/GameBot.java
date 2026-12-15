@@ -1,3 +1,13 @@
+package dandd.telegram;
+
+import dandd.entity.Hero;
+import dandd.location.Action;
+import dandd.location.ActionResult;
+import dandd.location.Location;
+import dandd.location.Locations;
+import dandd.session.GameSession;
+import dandd.session.SessionStore;
+import dandd.view.Texts;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;

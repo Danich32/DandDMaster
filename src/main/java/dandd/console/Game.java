@@ -1,12 +1,21 @@
+package dandd.console;
+
+import dandd.entity.Hero;
+import dandd.location.Action;
+import dandd.location.ActionResult;
+import dandd.location.Location;
+import dandd.location.Locations;
+import dandd.view.Texts;
+
 import java.util.List;
 import java.util.Scanner;
 
 /**Консольный интерфейс.
  * заменится обработчиком сообщений бота.
- * список локаций берется из Locations, тексты из Texts
+ * список локаций берется из dandd.location.Locations, тексты из dandd.view.Texts
  * консоль и тг показывают одно и тоже
  */
-class Game {
+public class Game {
     private final Hero hero;
     private final Scanner scanner;
     private final List<Location> locations = Locations.all();

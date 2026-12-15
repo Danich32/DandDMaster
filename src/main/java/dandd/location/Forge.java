@@ -1,7 +1,14 @@
+package dandd.location;
+
+import dandd.entity.Hero;
+import dandd.item.Armor;
+import dandd.item.ArmorType;
+import dandd.item.Equipment;
+
 import java.util.ArrayList;
 import java.util.List;
 
-class Forge implements Location {
+public class Forge implements Location {
 
     @Override
     public String getName() {

@@ -1,4 +1,6 @@
-class Armor {
+package dandd.item;
+
+public class Armor {
     private final ArmorType type;
     private int durability;
 

@@ -1,10 +1,15 @@
+package dandd.entity;
+import dandd.item.Armor;
+import dandd.buff.Buff;
+import dandd.item.Equipment;
+
 import java.util.Objects;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Collections;
 import java.util.Iterator;
 
-class Hero {
+public class Hero {
     public static final int START_HEALTH = 100;
     public static final int START_DAMAGE = 10;
     private static final int EXP_PER_LEVEL = 50;
@@ -219,6 +224,6 @@ class Hero {
 
     private void die() {
         health = maxHealth;
-        armor = null;                      // броня теряется, деньги и уровень остаются
+        armor = null;
     }
 }

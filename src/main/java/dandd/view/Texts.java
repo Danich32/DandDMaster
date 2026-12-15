@@ -1,16 +1,24 @@
+package dandd.view;
+
+import dandd.buff.Buff;
+import dandd.entity.Hero;
+import dandd.item.Armor;
+import dandd.item.Equipment;
+import dandd.location.Location;
+
 // ВРЕМЕННАЯ ЗАГЛУШКА: тексты для игрока без привязки к консоли (ЗАМЕНИТЬ ВЕРСИЕЙ МАХ'а)
-class Texts {
-    static String status(Hero hero) {
+public class Texts {
+    public static String status(Hero hero) {
         return "[" + hero.getName() + " | ур. " + hero.getLevel()
                 + " | HP " + hero.getHealth() + "/" + hero.getMaxHealth()
                 + " | золото " + hero.getMoney() + "]";
     }
 
-    static String locationHeader(Location location, Hero hero) {
+    public static String locationHeader(Location location, Hero hero) {
         return "📍 " + location.getName() + "\n" + location.getDescription() + "\n" + status(hero);
     }
 
-    static String profile(Hero hero) {
+    public static String profile(Hero hero) {
         StringBuilder sb = new StringBuilder();
         sb.append("👤 ").append(hero.getName()).append("\n");
         sb.append("Уровень: ").append(hero.getLevel())

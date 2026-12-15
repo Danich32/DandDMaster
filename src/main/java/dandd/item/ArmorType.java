@@ -1,4 +1,6 @@
-enum ArmorType {
+package dandd.item;
+
+public enum ArmorType {
     LEATHER("Кожаная броня", 1, 100, 50),
     CHAINMAIL("Кольчуга", 2, 250, 100),
     BRONZE("Бронзовая броня", 3, 500, 150),

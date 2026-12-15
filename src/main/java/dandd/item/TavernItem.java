@@ -1,3 +1,9 @@
+package dandd.item;
+
+import dandd.buff.Buff;
+
+
+
 public enum TavernItem {
     BREAD("Хлеб", 5, 10, null),
     STEW("Похлёбка", 15, 30, null),

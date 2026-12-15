@@ -1,12 +1,16 @@
+package dandd.session;
+
+import dandd.entity.Hero;
+
 // ВРЕМЕННАЯ ЗАГЛУШКА: сессия игрока (ЗАМЕНИТЬ ВЕРСИЕЙ МАХ'а)
-class GameSession {
+public class GameSession {
     private final Hero hero;
 
-    GameSession(Hero hero) {
+    public GameSession(Hero hero) {
         this.hero = hero;
     }
 
-    Hero getHero() {
+    public Hero getHero() {
         return hero;
     }
 }
