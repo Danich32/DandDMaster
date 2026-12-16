@@ -1,5 +1,9 @@
 package dandd.location;
 
+import dandd.buff.ArmorBuff;
+import dandd.buff.Buff;
+import dandd.buff.DamageBuff;
+import dandd.buff.RegenBuff;
 import dandd.entity.Hero;
 import dandd.item.TavernItem;
 
@@ -42,7 +46,7 @@ public class Tavern implements Location {
     }
 
     private ActionResult buy(Hero hero, TavernItem item) {
-        if (!item.hasBuff() && hero.getHealth() >= hero.getMaxHealth()) {
+        if (!item.hasBuffs() && hero.getHealth() >= hero.getMaxHealth()) {
             return ActionResult.fail("Ты и так полон сил, еда тебе не нужна");
         }
         if (!hero.spendMoney(item.getPrice())) {
@@ -50,17 +54,17 @@ public class Tavern implements Location {
         }
 
         int healed = hero.heal(item.getHealAmount());
-        if (item.hasBuff()) {
-            //копия: бафф в dandd.item.TavernItem общий для всех, а tick() его изменяет
-            hero.addBuff(item.getBuff().copy());
+        List<Buff> buffs = item.createBuffs();
+        for (Buff buff : buffs) {
+            hero.addBuff(buff);
         }
 
         String message = "Ты купил: " + item.getTitle();
         if (item.getHealAmount() > 0) {
             message += " Восстановлено " + healed + " HP";
         }
-        if (item.hasBuff()) {
-            message += " Эффект: " + item.getBuff().describe();
+        if (item.hasBuffs()) {
+            message += " Эффект: " + effectText(buffs);
         }
         return ActionResult.ok(message);
     }
@@ -74,4 +78,40 @@ public class Tavern implements Location {
         return ActionResult.ok("Ты отдохнул на лавке. Восстановлено " + healed + " HP");
     }
 
+    private static String describe(TavernItem item) {
+        List<String> parts = new ArrayList<>();
+        if (item.getHealAmount() > 0) {
+            parts.add("+" + item.getHealAmount() + " HP");
+        }
+        if (item.hasBuffs()) {
+            List<Buff> buffs = item.createBuffs();
+            int ticks = 0;
+            for (Buff buff : buffs) {
+                ticks = Math.max(ticks, buff.remainingTicks());
+            }
+            parts.add(effectText(buffs) + ", срок " + ticks + " (вылазки/бои)");
+        }
+        return String.join("; ", parts);
+    }
+
+    private static String effectText(List<Buff> buffs) {
+        List<String> parts = new ArrayList<>();
+        for (Buff buff : buffs) {
+            parts.add(describeBuff(buff));
+        }
+        return String.join(", ", parts);
+    }
+
+    private static String describeBuff(Buff buff) {
+        if (buff instanceof DamageBuff damage) {
+            return "+" + damage.getBonus() + " к урону";
+        }
+        if (buff instanceof ArmorBuff armor) {
+            return "защита " + armor.getReduction();
+        }
+        if (buff instanceof RegenBuff regen) {
+            return "+" + regen.getHealPerTick() + " HP за тик";
+        }
+        return buff.key();
+    }
 }

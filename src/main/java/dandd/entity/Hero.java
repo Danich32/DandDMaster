@@ -1,15 +1,19 @@
 package dandd.entity;
+
 import dandd.item.Armor;
+import dandd.buff.Attack;
 import dandd.buff.Buff;
+import dandd.buff.BuffContainer;
+import dandd.buff.Buffable;
+import dandd.buff.Healable;
+import dandd.buff.Hit;
+import dandd.item.Armor;
 import dandd.item.Equipment;
 
 import java.util.Objects;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Collections;
-import java.util.Iterator;
 
-public class Hero {
+public class Hero implements Buffable, Healable {
     public static final int START_HEALTH = 100;
     public static final int START_DAMAGE = 10;
     private static final int EXP_PER_LEVEL = 50;
@@ -25,7 +29,7 @@ public class Hero {
     private int money;
     private Armor armor;// null, если брони нет
     private Equipment weapon;
-    private final List<Buff> buffs = new ArrayList<>();
+    private final BuffContainer buffs = new BuffContainer();
 
     //герой со стартовыми характерисиками
     public Hero(String name) {
@@ -61,22 +65,15 @@ public class Hero {
     public int getExp() {return exp; }
     public int getMoney() { return money; }
     public Armor getArmor() { return armor; }
-    public Equipment getWeapon() { return weapon; }
+    public dandd.item.Equipment getWeapon() { return weapon; }
     public int getBaseDamage() { return damage; }
 
     public int getDamage() {
         int total = damage;
         if (weapon != null) {
-            total += getWeapon().getBonus();
+            total += weapon.getBonus();
         }
-        for (Buff buff : buffs) {
-            total += buff.getDamageBonus();
-        }
-        return total;
-    }
-
-    public List<Buff> getBuffs() {
-        return Collections.unmodifiableList(buffs);   //геттер для списка баффов
+        return buffs.modify(Attack.class, new Attack(total)).damage();
     }
 
 
@@ -87,16 +84,8 @@ public class Hero {
  */
 
     public DamageResult takeDamage(int amount) {
-        if (amount < 0) {
-            throw new IllegalArgumentException("урон не может быть отрицательным");
-        }
-
-        int rest = amount;
-
-        int reduction = getBuffArmor();
-        if (rest > 0 && reduction > 0) {
-            rest = Math.max(1, rest - reduction);
-        }
+        int normalized = Math.max(0, amount);
+        int rest = buffs.modify(Hit.class, new Hit(normalized)).damage();
 
         int absorbed = 0;
         boolean armorBroken = false;
@@ -124,14 +113,14 @@ public class Hero {
     }
 
     public DamageResult attack(Hero target) {
-        Objects.requireNonNull(target, "цель атаки не может быть null");
+        Objects.requireNonNull(target, "attack target must not be null");
         return target.takeDamage(getDamage());
     }
 
-
+    @Override
     public int heal(int amount) {
         if (amount < 0) {
-            throw new IllegalArgumentException("лечение не может быть отрицательным");
+            throw new IllegalArgumentException("heal amount must not be negative");
         }
         int healed = Math.min(amount, maxHealth - health);
         health += healed;
@@ -140,14 +129,14 @@ public class Hero {
 
     public void earnMoney(int amount) {
         if (amount < 0) {
-            throw new IllegalArgumentException("Сумма не может быть отрицательной");
+            throw new IllegalArgumentException("amount must not be negative");
         }
         money += amount;
     }
 
     public boolean spendMoney(int amount) {
         if (amount < 0) {
-            throw new IllegalArgumentException("Сумма не может быть отрицательной");
+            throw new IllegalArgumentException("amount must not be negative");
         }
         if (money < amount) {
             return false;
@@ -157,13 +146,13 @@ public class Hero {
     }
 
     public void equipArmor(Armor newArmor) {
-        this.armor = Objects.requireNonNull(newArmor, "броня не может быть null");
+        this.armor = Objects.requireNonNull(newArmor, "armor must not be null");
     }
 
     public void equipWeapon(Equipment newWeapon) {
-        Objects.requireNonNull(newWeapon, "оружие не может быть null");
+        Objects.requireNonNull(newWeapon, "weapon must not be null");
         if (newWeapon.getSlot() != Equipment.Slot.WEAPON) {
-            throw new IllegalArgumentException("это не оружие: " + newWeapon.getTitle());
+            throw new IllegalArgumentException("not a weapon: " + newWeapon.getTitle());
         }
         this.weapon = newWeapon;
     }
@@ -175,7 +164,7 @@ public class Hero {
 
     public int addExp(int amount) {
         if (amount < 0) {
-            throw new IllegalArgumentException("опыт не может быть отрицательным");
+            throw new IllegalArgumentException("exp amount must not be negative");
         }
         exp += amount;
         int levelsGained = 0;
@@ -191,36 +180,21 @@ public class Hero {
     }
 
 
-    public void addBuff(Buff buff) {
-        if (buff == null) return;
-        for (int i = 0; i < buffs.size(); i++) {
-            if (buffs.get(i).getName().equals(buff.getName())) {
-                buffs.set(i, buff);               //обновление старого баффа
-                return;
-            }
-        }
-        buffs.add(buff);   //добавление нового баффа
-    }
+   @Override
+   public void addBuff(Buff buff) {
+        buffs.add(buff);
+   }
 
-    public void tickBuffs() {
-        Iterator<Buff> it = buffs.iterator();
-        while (it.hasNext()) {
-            Buff buff = it.next();
-            buff.tick();
-            if (buff.isExpired()) {
-                it.remove();
-            }
-        }
-    }
+   @Override
+   public List<Buff> getBuffs() {
+        return buffs.all();
+   }
 
-    // Суммарная защита от эффектов
-    private int getBuffArmor() {
-        int total = 0;
-        for (Buff buff : buffs) {
-            total += buff.getArmorBonus();
-        }
-        return total;
-    }
+   @Override
+   public void tickBuffs() {
+        buffs.tick(this);
+   }
+
 
     private void die() {
         health = maxHealth;
