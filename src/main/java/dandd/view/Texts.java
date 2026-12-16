@@ -1,9 +1,12 @@
 package dandd.view;
 
-import dandd.buff.Buff;
-import dandd.entity.Hero;
 import dandd.item.Armor;
+import dandd.buff.ArmorBuff;
+import dandd.buff.Buff;
+import dandd.buff.DamageBuff;
+import dandd.buff.RegenBuff;
 import dandd.item.Equipment;
+import dandd.entity.Hero;
 import dandd.location.Location;
 
 // ВРЕМЕННАЯ ЗАГЛУШКА: тексты для игрока без привязки к консоли (ЗАМЕНИТЬ ВЕРСИЕЙ МАХ'а)
@@ -51,10 +54,36 @@ public class Texts {
         } else {
             sb.append("Эффекты:");
             for (Buff buff : hero.getBuffs()) {
-                sb.append("\n  - ").append(buff.getName()).append(": ").append(buff.describe())
-                        .append(" (осталось вылазок/боёв: ").append(buff.getRemainingTicks()).append(")");
+                sb.append("\n  - ").append(buffName(buff)).append(": ").append(buffDescription(buff))
+                        .append(" (осталось вылазок/боёв: ").append(buff.remainingTicks()).append(")");
             }
         }
         return sb.toString();
     }
+
+    private static String buffName(Buff buff) {
+        return switch (buff.key()) {
+            case "ale" -> "Крепкий эль";
+            case "herbal_tea" -> "Травяной настой";
+            case "rage" -> "Зелье ярости";
+            case "stone" -> "Зелье стойкости";
+            case "regen" -> "Зелье регенерации";
+            case "feast_damage", "feast_armor" -> "Пир героя";
+            default -> buff.key();
+        };
+    }
+
+    private static String buffDescription(Buff buff) {
+        if (buff instanceof DamageBuff damage) {
+            return "+" + damage.getBonus() + " к урону";
+        }
+        if (buff instanceof ArmorBuff armor) {
+            return "защита " + armor.getReduction();
+        }
+        if (buff instanceof RegenBuff regen) {
+            return "+" + regen.getHealPerTick() + " HP за тик";
+        }
+        return buff.key();
+    }
+
 }
