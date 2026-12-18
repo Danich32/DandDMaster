@@ -1,6 +1,7 @@
 package dandd.location;
 
 import dandd.entity.Hero;
+import dandd.i18n.Message;
 import dandd.item.Armor;
 import dandd.item.ArmorType;
 import dandd.item.Equipment;
@@ -11,25 +12,13 @@ import java.util.List;
 public class Forge implements Location {
 
     @Override
-    public String getName() {
-        return "Кузня";
+    public Message getName() {
+        return Message.of("location.forge.name");
     }
 
     @Override
-    public String getDescription() {
-        return "Жарко, звенит металл. Здесь продают броню и оружие.\n\n" +
-                "🛡️ Броня (дает прочность):\n" +
-                "🧥 Кожаная (+50)\n" +
-                "⛓️ Кольчуга (+100)\n" +
-                "🥉 Бронзовая (+150)\n" +
-                "🛡️ Железная (+220)\n" +
-                "⚔️ Стальная (+300)\n" +
-                "✨ Мифриловая (+450)\n\n" +
-                "🗡️ Оружие (добавляет урон):\n" +
-                "🔪 Ржавый кинжал (+3)\n" +
-                "⚔️ Железный меч (+7)\n" +
-                "🪓 Стальной топор (+12)\n" +
-                "👑 Меч героя (+20)";
+    public Message getDescription() {
+        return Message.of("location.forge.description");
     }
 
     @Override
@@ -37,7 +26,7 @@ public class Forge implements Location {
         List<Action> actions = new ArrayList<>();
 
         for (ArmorType type : ArmorType.values()) {
-            String title = type.getTitle() + " (" + type.getPrice() + " з.)";
+            Message title = Message.of("forge.armor.title", type.title(), type.getPrice(), type.getMaxDurability());
             actions.add(new SimpleAction(title, h -> buyArmor(h, type)));
         }
 
@@ -45,7 +34,7 @@ public class Forge implements Location {
             if (item.getSlot() != Equipment.Slot.WEAPON) {
                 continue;
             }
-            String title = item.getTitle() + " (" + item.getPrice() + " з.)";
+            Message title = Message.of("forge.weapon.title", item.title(), item.getPrice(), item.getBonus());
             actions.add(new SimpleAction(title, h -> buyWeapon(h, item)));
         }
         return actions;
@@ -53,27 +42,29 @@ public class Forge implements Location {
 
     private ActionResult buyArmor(Hero hero, ArmorType type) {
         if (!hero.spendMoney(type.getPrice())) {
-            return ActionResult.fail("Не хватает золота: нужно " + type.getPrice());
+            return ActionResult.fail(Message.of("common.notEnoughGold", type.getPrice()));
         }
         boolean replaced = hero.getArmor() != null;
         hero.equipArmor(new Armor(type));
 
-        String message = "Ты купил и надел: " + type.getTitle();
+        List<Message> lines = new ArrayList<>();
+        lines.add(Message.of("forge.boughtArmor", type.title()));
         if (replaced) {
-            message += " Старая броня заменена";
+            lines.add(Message.of("forge.armorReplaced"));
         }
-        return ActionResult.ok(message);
+        return ActionResult.ok(lines);
     }
+
 
     private ActionResult buyWeapon(Hero hero, Equipment item) {
         Equipment current = hero.getWeapon();
         if (current != null && item.getBonus() <= current.getBonus()) {
-            return ActionResult.fail("У тебя уже есть оружие не хуже");
+            return ActionResult.fail(Message.of("forge.weaponNotBetter"));
         }
         if (!hero.spendMoney(item.getPrice())) {
-            return ActionResult.fail("Не хватает золота: нужно " + item.getPrice());
+            return ActionResult.fail(Message.of("common.notEnoughGold", item.getPrice()));
         }
         hero.equipWeapon(item);
-        return ActionResult.ok("Ты купил и взял в руки: " + item.getTitle());
+        return ActionResult.ok(Message.of("forge.boughtWeapon", item.title()));
     }
 }

@@ -20,6 +20,7 @@ public abstract class AbstractBaff implements Buff {
     public String key() {
         return key;
     }
+
     @Override
     public int remainingTicks() {
         return remainingTicks;

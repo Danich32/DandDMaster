@@ -11,57 +11,59 @@ import java.util.List;
 import java.util.Scanner;
 
 /**Консольный интерфейс.
- * заменится обработчиком сообщений бота.
  * список локаций берется из dandd.location.Locations, тексты из dandd.view.Texts
  * консоль и тг показывают одно и тоже
  */
 public class Game {
     private final Hero hero;
     private final Scanner scanner;
+    private final Texts texts;
     private final List<Location> locations = Locations.all();
 
-    public Game(Hero hero, Scanner scanner) {
+    public Game(Hero hero, Scanner scanner,  Texts texts) {
         this.hero = hero;
         this.scanner = scanner;
+        this.texts = texts;
     }
 
     public void run() {
-        System.out.println("Добро пожаловать в игру, " + hero.getName() + "!");
+        System.out.println(texts.text("ui.welcome", hero.getName()));
 
         int profileNumber = locations.size() + 1;
         while (true) {
             System.out.println();
-            System.out.println(Texts.status(hero));
+            System.out.println(texts.status(hero));
             for (int i = 0; i < locations.size(); i++) {
                 System.out.println((i + 1) + ". " + locations.get(i).getName());
             }
-            System.out.println(profileNumber + ". Профиль");
-            System.out.println("0. Выход");
+            System.out.println(profileNumber + ". " + texts.text("ui.profile"));
+            System.out.println("0. " + texts.text("ui.exit"));
 
             int choice = readNumber(0, profileNumber);
             if (choice == 0) {
-                System.out.println("До встречи!");
+                System.out.println(texts.text("ui.goodbye"));
                 return;
             }
             if (choice == profileNumber) {
                 System.out.println();
-                System.out.println(Texts.profile(hero));
+                System.out.println(texts.profile(hero));
             } else {
                 enter(locations.get(choice - 1));
             }
         }
     }
 
+
     private void enter(Location location) {
         while (true) {
             System.out.println();
-            System.out.println(Texts.locationHeader(location, hero));
+            System.out.println(texts.locationHeader(location, hero));
 
             List<Action> actions = location.getActions(hero);
             for (int i = 0; i < actions.size(); i++) {
-                System.out.println((i + 1) + ". " + actions.get(i).getTitle());
+                System.out.println((i + 1) + ". " + texts.actionTitle(actions.get(i)));
             }
-            System.out.println("0. Выйти");
+            System.out.println("0. " + texts.text("ui.leave"));
 
             int choice = readNumber(0, actions.size());
             if (choice == 0) {
@@ -69,7 +71,7 @@ public class Game {
             }
             ActionResult result = actions.get(choice - 1).execute(hero);
             System.out.println();
-            System.out.println(result.message());
+            System.out.println(texts.result(result));
         }
     }
 
@@ -87,7 +89,7 @@ public class Game {
                 }
             } catch (NumberFormatException ignored) {
             }
-            System.out.println("Введи число от " + min + " до " + max + ".");
+            System.out.println(texts.text("ui.invalidNumber", min, max));
         }
     }
 }

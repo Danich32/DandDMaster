@@ -1,89 +1,91 @@
 package dandd.view;
 
-import dandd.item.Armor;
-import dandd.buff.ArmorBuff;
 import dandd.buff.Buff;
-import dandd.buff.DamageBuff;
-import dandd.buff.RegenBuff;
-import dandd.item.Equipment;
 import dandd.entity.Hero;
+import dandd.i18n.Localizer;
+import dandd.i18n.Message;
+import dandd.item.Armor;
+import dandd.item.Equipment;
+import dandd.location.Action;
+import dandd.location.ActionResult;
 import dandd.location.Location;
 
-// ВРЕМЕННАЯ ЗАГЛУШКА: тексты для игрока без привязки к консоли (ЗАМЕНИТЬ ВЕРСИЕЙ МАХ'а)
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
 public class Texts {
-    public static String status(Hero hero) {
-        return "[" + hero.getName() + " | ур. " + hero.getLevel()
-                + " | HP " + hero.getHealth() + "/" + hero.getMaxHealth()
-                + " | золото " + hero.getMoney() + "]";
+    private final Localizer localizer;
+
+    private Texts(Localizer localizer) {
+        this.localizer = localizer;
     }
 
-    public static String locationHeader(Location location, Hero hero) {
-        return "📍 " + location.getName() + "\n" + location.getDescription() + "\n" + status(hero);
+    public static Texts forLanguage(String code) {
+        return new Texts(Localizer.forLanguage(code));
     }
 
-    public static String profile(Hero hero) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("👤 ").append(hero.getName()).append("\n");
-        sb.append("Уровень: ").append(hero.getLevel())
-                .append(" (опыт ").append(hero.getExp()).append("/").append(hero.expToNextLevel()).append(")\n");
-        sb.append("Здоровье: ").append(hero.getHealth()).append("/").append(hero.getMaxHealth()).append("\n");
-        sb.append("Золото: ").append(hero.getMoney()).append("\n");
+    public String language() {
+        return localizer.language();
+    }
+
+    public String text(String key, Object... args) {
+        return localizer.text(key, args);
+    }
+
+    public String text(Message message) {
+        return localizer.text(message);
+    }
+
+    public String locationName(Location location) {
+        return text(location.getName());
+    }
+
+    public String actionTitle(Action action) {
+        return text(action.getTitle());
+    }
+
+    public String result(ActionResult result) {
+        return result.messages().stream().map(this::text).collect(Collectors.joining("\n"));
+    }
+
+    public String status(Hero hero) {
+        return text("status", hero.getName(), hero.getLevel(), hero.getHealth(), hero.getMaxHealth(), hero.getMoney());
+    }
+
+    public String locationHeader(Location location, Hero hero) {
+        return text("location.header", location.getName(), location.getDescription(), status(hero));
+    }
+
+    public String profile(Hero hero) {
+        List<String> lines = new ArrayList<>();
+        lines.add(text("profile.title", hero.getName()));
+        lines.add(text("profile.level", hero.getLevel(), hero.getExp(), hero.expToNextLevel()));
+        lines.add(text("profile.health", hero.getHealth(), hero.getMaxHealth()));
+        lines.add(text("profile.gold", hero.getMoney()));
 
         int bonus = hero.getDamage() - hero.getBaseDamage();
-        sb.append("Урон: ").append(hero.getDamage());
-        if (bonus > 0) {
-            sb.append(" (+").append(bonus).append(")");
-        }
-        sb.append("\n");
+        lines.add(bonus > 0 ? text("profile.damage.bonus", hero.getDamage(), bonus)
+                : text("profile.damage", hero.getDamage()));
 
         Armor armor = hero.getArmor();
-        if (armor == null) {
-            sb.append("Броня: нет\n");
-        } else {
-            sb.append("Броня: ").append(armor.getType().getTitle())
-                    .append(", прочность ").append(armor.getDurability())
-                    .append("/").append(armor.getType().getMaxDurability()).append("\n");
-        }
+        lines.add(armor == null
+                ? text("profile.armor.none")
+                : text("profile.armor", armor.getType().title(), armor.getDurability(), armor.getType().getMaxDurability()));
 
         Equipment weapon = hero.getWeapon();
-        sb.append("Оружие: ").append(weapon == null ? "нет"
-                : weapon.getTitle() + " (+" + weapon.getBonus() + " к урону)").append("\n");
+        lines.add(weapon == null
+                ? text("profile.weapon.none")
+                : text("profile.weapon", weapon.title(), weapon.getBonus()));
 
         if (hero.getBuffs().isEmpty()) {
-            sb.append("Эффекты: нет");
+            lines.add(text("profile.buffs.none"));
         } else {
-            sb.append("Эффекты:");
+            lines.add(text("profile.buffs.title"));
             for (Buff buff : hero.getBuffs()) {
-                sb.append("\n  - ").append(buffName(buff)).append(": ").append(buffDescription(buff))
-                        .append(" (осталось вылазок/боёв: ").append(buff.remainingTicks()).append(")");
+                lines.add(text("profile.buffs.line", buff.name(), buff.describe(), buff.remainingTicks()));
             }
         }
-        return sb.toString();
+        return String.join("\n", lines);
     }
-
-    private static String buffName(Buff buff) {
-        return switch (buff.key()) {
-            case "ale" -> "Крепкий эль";
-            case "herbal_tea" -> "Травяной настой";
-            case "rage" -> "Зелье ярости";
-            case "stone" -> "Зелье стойкости";
-            case "regen" -> "Зелье регенерации";
-            case "feast_damage", "feast_armor" -> "Пир героя";
-            default -> buff.key();
-        };
-    }
-
-    private static String buffDescription(Buff buff) {
-        if (buff instanceof DamageBuff damage) {
-            return "+" + damage.getBonus() + " к урону";
-        }
-        if (buff instanceof ArmorBuff armor) {
-            return "защита " + armor.getReduction();
-        }
-        if (buff instanceof RegenBuff regen) {
-            return "+" + regen.getHealPerTick() + " HP за тик";
-        }
-        return buff.key();
-    }
-
 }

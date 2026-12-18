@@ -1,4 +1,5 @@
 package dandd.buff;
+import dandd.i18n.Message;
 
 public class RegenBuff extends AbstractBaff implements TickEffect<Healable> {
     private final int healPerTick;
@@ -22,5 +23,10 @@ public class RegenBuff extends AbstractBaff implements TickEffect<Healable> {
     @Override
     public void onTick(Healable target) {
         target.heal(healPerTick);
+    }
+
+    @Override
+    public Message describe() {
+        return Message.of("buff.regen", healPerTick);
     }
 }

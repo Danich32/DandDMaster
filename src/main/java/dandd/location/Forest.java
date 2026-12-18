@@ -2,7 +2,9 @@ package dandd.location;
 
 import dandd.entity.DamageResult;
 import dandd.entity.Hero;
+import dandd.i18n.Message;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -26,28 +28,25 @@ public class Forest implements Location {
     }
 
     @Override
-    public String getName() {
-        return "Тёмный лес";
+    public Message getName() {
+        return Message.of("location.forest.name");
     }
 
     @Override
-    public String getDescription() {
-         return "Густые деревья, под ногами шуршит листва.\n\n" +
-               "🌲 Ты можешь отправиться на вылазку.\n" +
-               "💰 Награда: 5–12 золота и 5–10 опыта.\n" +
-               "🩸 Риск: ты потеряешь 15–25 здоровья (броня смягчит удар).";
+    public Message getDescription() {
+        return Message.of("location.forest.description");
     }
 
     @Override
     public List<Action> getActions(Hero hero) {
-        Action expedition = new SimpleAction("Отправиться на вылазку", this::expedition);
+        Action expedition = new SimpleAction(Message.of("forest.title", MIN_DAMAGE, MAX_DAMAGE), this::expedition);
         return List.of(expedition);
     }
 
     private ActionResult expedition(Hero hero) {
         //пока здоровья больше максимального урона, лес не может убить героя
         if (hero.getHealth() <= MAX_DAMAGE) {
-            return ActionResult.fail("Ты слишком слаб для вылазки, подлечись в харчевне.");
+            return ActionResult.fail(Message.of("forest.weak"));
         }
 
         int money = randomBetween(MIN_MONEY, MAX_MONEY);
@@ -59,20 +58,21 @@ public class Forest implements Location {
         int levels = hero.addExp(exp);
         hero.tickBuffs();
 
-        StringBuilder sb = new StringBuilder("Ты вернулся из леса.");
-        sb.append("\nНайдено: +").append(money).append(" золота, +").append(exp).append(" опыта.");
-        sb.append("\nПотеряно здоровья: ").append(hit.healthLost());
+        List<Message> lines = new ArrayList<>();
+        lines.add(Message.of("forest.back"));
+        lines.add(Message.of("forest.found", money, exp));
         if (hit.absorbed() > 0) {
-            sb.append(" (броня поглотила ").append(hit.absorbed()).append(")");
+            lines.add(Message.of("forest.lost.absorbed", hit.healthLost(), hit.absorbed()));
+        } else {
+            lines.add(Message.of("forest.lost", hit.healthLost()));
         }
-        sb.append(".");
         if (hit.armorBroken()) {
-            sb.append("\nТвоя броня сломалась!");
+            lines.add(Message.of("forest.armorBroken"));
         }
         if (levels > 0) {
-            sb.append("\nНовый уровень: ").append(hero.getLevel()).append("!");
+            lines.add(Message.of("common.levelUp", hero.getLevel()));
         }
-        return ActionResult.ok(sb.toString());
+        return ActionResult.ok(lines);
     }
 
     private int randomBetween(int min, int max) {
