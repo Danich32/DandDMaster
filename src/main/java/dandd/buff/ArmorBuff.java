@@ -1,5 +1,5 @@
 package dandd.buff;
-
+import dandd.i18n.Message;
 import dandd.item.Armor;
 
 public class ArmorBuff extends AbstractBaff implements Modifier<Hit>{
@@ -27,5 +27,10 @@ public class ArmorBuff extends AbstractBaff implements Modifier<Hit>{
             return hit;
         }
         return new Hit(Math.max(1, hit.damage() - reduction));
+    }
+
+    @Override
+    public Message describe() {
+        return Message.of("buff.armor", reduction);
     }
 }

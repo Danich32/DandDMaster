@@ -10,12 +10,12 @@ public class BotMain {
         String username = System.getenv("BOT_USERNAME");
 
         if (token == null || token.isBlank() || username == null || username.isBlank()) {
-            System.err.println("Задай переменные окружения BOT_TOKEN и BOT_USERNAME");
+            System.err.println("Set the BOT_TOKEN and BOT_USERNAME environment variables");
             return;
         }
 
         TelegramBotsApi api = new TelegramBotsApi(DefaultBotSession.class);
         api.registerBot(new GameBot(token, username));
-        System.out.println("Бот запущен: @" + username);
+        System.out.println("Bot started: @" + username);
     }
 }

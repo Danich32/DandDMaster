@@ -5,8 +5,15 @@ public class Armor {
     private int durability;
 
     public Armor(ArmorType type) {
+        this(type, type.getMaxDurability());
+    }
+
+    public Armor(ArmorType type, int durability) {
+        if (durability <= 0 || durability > type.getMaxDurability()) {
+            throw new IllegalArgumentException("durability must be between 1 and " + type.getMaxDurability());
+        }
         this.type = type;
-        this.durability = type.getMaxDurability();
+        this.durability = durability;
     }
 
     public ArmorType getType() { return type; }
@@ -16,10 +23,9 @@ public class Armor {
         return durability == 0;
     }
 
-    // Поглощает урон, возвращает то, что броня не сдержала
     public int absorb(int damage) {
         if (damage < 0) {
-            throw new IllegalArgumentException("Урон не может быть отрицательным");
+            throw new IllegalArgumentException("damage must not be negative");
         }
         if (damage <= durability) {
             durability -= damage;

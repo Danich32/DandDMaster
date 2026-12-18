@@ -1,6 +1,7 @@
 package dandd.telegram;
 
 import dandd.entity.Hero;
+import dandd.i18n.Localizer;
 import dandd.location.Action;
 import dandd.location.ActionResult;
 import dandd.location.Location;
@@ -58,45 +59,49 @@ public class GameBot extends TelegramLongPollingBot {
         String text = update.getMessage().getText().trim();
         String command = text.split("\\s+")[0].split("@")[0];
 
+        GameSession session = sessions.find(from.getId());
+        Texts texts = textsFor(from, session);
+
         switch (command) {
-            case "/start" -> handleStart(chatId, from);
-            case "/menu" -> handleMenu(chatId, from.getId());
-            case "/profile" -> handleProfile(chatId, from.getId());
-            default -> send(chatId, "Не понимаю. Команды: /start, /menu, /profile", null);
+            case "/start" -> handleStart(chatId, from, session, texts);
+            case "/menu" -> handleMenu(chatId, session, texts);
+            case "/profile" -> handleProfile(chatId, session, texts);
+            case "/language" -> send(chatId, texts.text("bot.language.choose"), BotKeyboards.languageChoice(texts));
+            default -> send(chatId, texts.text("bot.unknownCommand"), null);
         }
     }
 
-    private void handleStart(long chatId, User from) {
-        GameSession existing = sessions.find(from.getId());
+    private void handleStart(long chatId, User from, GameSession existing, Texts texts) {
         if (existing != null) {
-            send(chatId, "У тебя уже есть герой.\n\n" + Texts.profile(existing.getHero()),
-                    BotKeyboards.mainMenu(locations));
+            send(chatId, texts.text("bot.exists", texts.profile(existing.getHero())),
+                    BotKeyboards.mainMenu(locations, texts));
             return;
         }
 
-        GameSession session = sessions.getOrCreate(from.getId(), heroName(from));
+        GameSession session = sessions.getOrCreate(from.getId(), heroName(from, texts));
         Hero hero = session.getHero();
-        send(chatId, "Привет, " + hero.getName() + "! Твой герой создан.\n\n"
-                + Texts.profile(hero) + "\n\nВыбери, куда пойти:", BotKeyboards.mainMenu(locations));
+        send(chatId, texts.text("bot.created", hero.getName(), texts.profile(hero)),
+                BotKeyboards.mainMenu(locations, texts));
     }
 
-    private void handleMenu(long chatId, long userId) {
-        GameSession session = sessions.find(userId);
+
+    private void handleMenu(long chatId, GameSession session, Texts texts) {
         if (session == null) {
-            send(chatId, "Сначала создай героя командой /start", null);
+            send(chatId, texts.text("bot.needStart"), null);
             return;
         }
-        send(chatId, "Главное меню\n" + Texts.status(session.getHero()), BotKeyboards.mainMenu(locations));
+        send(chatId, texts.text("ui.mainMenu") + "\n" + texts.status(session.getHero()),
+                BotKeyboards.mainMenu(locations, texts));
     }
 
-    private void handleProfile(long chatId, long userId) {
-        GameSession session = sessions.find(userId);
+    private void handleProfile(long chatId, GameSession session, Texts texts) {
         if (session == null) {
-            send(chatId, "Сначала создай героя командой /start", null);
+            send(chatId, texts.text("bot.needStart"), null);
             return;
         }
-        send(chatId, Texts.profile(session.getHero()), BotKeyboards.mainMenu(locations));
+        send(chatId, texts.profile(session.getHero()), BotKeyboards.mainMenu(locations, texts));
     }
+
 
     private void handleCallback(CallbackQuery query) {
         long userId = query.getFrom().getId();
@@ -105,8 +110,9 @@ public class GameBot extends TelegramLongPollingBot {
         String data = query.getData() == null ? "" : query.getData();
 
         GameSession session = sessions.find(userId);
+        Texts texts = textsFor(query.getFrom(), session);
         if (session == null) {
-            answer(query.getId(), "Сначала напиши /start", true);
+            answer(query.getId(), texts.text("bot.needStartShort"), true);
             return;
         }
         Hero hero = session.getHero();
@@ -116,44 +122,52 @@ public class GameBot extends TelegramLongPollingBot {
         String toast = null;
 
         synchronized (session) {
-            if (data.equals(BotKeyboards.MENU)) {
-                text = "Главное меню\n" + Texts.status(hero);
-                keyboard = BotKeyboards.mainMenu(locations);
+            if (data.startsWith("lang:")) {
+                String language = Localizer.normalize(data.substring(5));
+                session.setLanguage(language);
+                texts = Texts.forLanguage(language);
+                text = texts.text("bot.language.changed") + "\n\n" + texts.text("ui.mainMenu") + "\n" + texts.status(hero);
+                keyboard = BotKeyboards.mainMenu(locations, texts);
+
+            } else if (data.equals(BotKeyboards.MENU)) {
+                text = texts.text("ui.mainMenu") + "\n" + texts.status(hero);
+                keyboard = BotKeyboards.mainMenu(locations, texts);
 
             } else if (data.equals(BotKeyboards.PROFILE)) {
-                text = Texts.profile(hero);
-                keyboard = BotKeyboards.backToMenu();
+                text = texts.profile(hero);
+                keyboard = BotKeyboards.backToMenu(texts);
 
             } else if (data.startsWith("loc:")) {
                 Integer locIndex = parseIndex(data.substring(4), locations.size());
                 if (locIndex == null) {
-                    answer(query.getId(), "Неизвестная локация", true);
+                    answer(query.getId(), texts.text("bot.unknownLocation"), true);
                     return;
                 }
                 Location location = locations.get(locIndex);
-                text = Texts.locationHeader(location, hero);
-                keyboard = BotKeyboards.location(locIndex, location.getActions(hero));
+                text = texts.locationHeader(location, hero);
+                keyboard = BotKeyboards.location(locIndex, location.getActions(hero), texts);
 
             } else if (data.startsWith("act:")) {
                 String[] parts = data.split(":");
                 Integer locIndex = parts.length == 3 ? parseIndex(parts[1], locations.size()) : null;
                 if (locIndex == null) {
-                    answer(query.getId(), "Неизвестное действие", true);
+                    answer(query.getId(), texts.text("bot.unknownAction"), true);
                     return;
                 }
                 Location location = locations.get(locIndex);
                 List<Action> actions = location.getActions(hero);
                 Integer actIndex = parseIndex(parts[2], actions.size());
                 if (actIndex == null) {
-                    answer(query.getId(), "Неизвестное действие", true);
+                    answer(query.getId(), texts.text("bot.unknownAction"), true);
                     return;
                 }
 
                 ActionResult result = actions.get(actIndex).execute(hero);
-                text = Texts.locationHeader(location, hero) + "\n\n" + result.message();
-                keyboard = BotKeyboards.location(locIndex, actions);
-                if (!result.success() && result.message().length() <= MAX_TOAST) {
-                    toast = result.message();
+                String resultText = texts.result(result);
+                text = texts.locationHeader(location, hero) + "\n\n" + resultText;
+                keyboard = BotKeyboards.location(locIndex, actions, texts);
+                if (!result.success() && resultText.length() <= MAX_TOAST) {
+                    toast = resultText;
                 }
 
             } else {
@@ -166,6 +180,13 @@ public class GameBot extends TelegramLongPollingBot {
         edit(chatId, messageId, text, keyboard);
     }
 
+    private Texts textsFor(User from, GameSession session) {
+        String language = session != null && session.getLanguage() != null
+                ? session.getLanguage()
+                : from.getLanguageCode();
+        return Texts.forLanguage(language);
+    }
+
     private Integer parseIndex(String value, int size) {
         try {
             int index = Integer.parseInt(value);
@@ -175,13 +196,13 @@ public class GameBot extends TelegramLongPollingBot {
         }
     }
 
-    private String heroName(User from) {
+    private String heroName(User from, Texts texts) {
         String name = from.getFirstName();
         if (name == null || name.isBlank()) {
             name = from.getUserName();
         }
         if (name == null || name.isBlank()) {
-            name = "Герой";
+            name = texts.text("ui.defaultName");
         }
         return name.length() > 30 ? name.substring(0, 30) : name;
     }

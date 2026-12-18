@@ -40,13 +40,13 @@ public class Hero implements Buffable, Healable {
     //герой с заданными характеристиками (так создаются враги)
     public Hero(String name, int maxHealth, int damage) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("имя героя не может быть пустым");
+            throw new IllegalArgumentException("hero name must not be blank");
         }
         if (maxHealth <= 0) {
-            throw new IllegalArgumentException("максимальное здоровье должно быть больше 0");
+            throw new IllegalArgumentException("max health must be positive");
         }
         if (damage <= 0) {
-            throw new IllegalArgumentException("урон должен быть больше 0");
+            throw new IllegalArgumentException("damage must be positive");
         }
         this.name = name;
         this.maxHealth = maxHealth;
@@ -65,7 +65,7 @@ public class Hero implements Buffable, Healable {
     public int getExp() {return exp; }
     public int getMoney() { return money; }
     public Armor getArmor() { return armor; }
-    public dandd.item.Equipment getWeapon() { return weapon; }
+    public Equipment getWeapon() { return weapon; }
     public int getBaseDamage() { return damage; }
 
     public int getDamage() {
@@ -152,7 +152,7 @@ public class Hero implements Buffable, Healable {
     public void equipWeapon(Equipment newWeapon) {
         Objects.requireNonNull(newWeapon, "weapon must not be null");
         if (newWeapon.getSlot() != Equipment.Slot.WEAPON) {
-            throw new IllegalArgumentException("not a weapon: " + newWeapon.getTitle());
+            throw new IllegalArgumentException("not a weapon: " + newWeapon.name());
         }
         this.weapon = newWeapon;
     }

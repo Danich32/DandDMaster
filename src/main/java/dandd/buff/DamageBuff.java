@@ -1,4 +1,5 @@
 package dandd.buff;
+import dandd.i18n.Message;
 
 public class DamageBuff extends AbstractBaff implements Modifier<Attack>{
     private final int bonus;
@@ -22,5 +23,10 @@ public class DamageBuff extends AbstractBaff implements Modifier<Attack>{
     @Override
     public Attack modify(Attack attack) {
         return new Attack(attack.damage() + bonus);
+    }
+
+    @Override
+    public Message describe() {
+        return Message.of("buff.damage", bonus);
     }
 }
